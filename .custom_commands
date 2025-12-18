@@ -1,4 +1,4 @@
-source /Users/ellis/.zsh_env 
+source /Users/ellis/.env 
 
 rpi4() {
         ssh link@192.168.0.28 -p 8907
@@ -173,7 +173,7 @@ cor() {
 
 commit_message_get_file_edits() {
     echo "This commit adds or updates:"
-    for file in $(git diff --cached --name-only) ; do
+    for file in $(git $@ diff --cached --name-only) ; do
         echo " $( lsdIconNoColour "${file}" )"
     done
 }
@@ -204,6 +204,14 @@ commit() {
         return 1
     fi
     git commit --cleanup=scissors -m "$( commit_msg "${1:-}" )" -e
+}
+
+dotcommit() {
+    if git --git-dir=${GITREPOS:-~/gitrepos}/dotfiles_repo --work-tree=${HOME:-~/} diff --cached --quiet; then
+        echo "Nothing staged to commit."
+        return 1
+    fi
+    git --git-dir=${GITREPOS:-~/gitrepos}/dotfiles_repo --work-tree=${HOME:-~/} commit --cleanup=scissors -m "$( commit_msg_get_file_edits  --git-dir=${GITREPOS:-~/gitrepos}/dotfiles_repo --work-tree=${HOME:-~/} )" -e
 }
 
 commitTests() {
