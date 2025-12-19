@@ -211,7 +211,7 @@ dotcommit() {
         echo "Nothing staged to commit."
         return 1
     fi
-    git --git-dir=${GITREPOS:-~/gitrepos}/dotfiles_repo --work-tree=${HOME:-~/} commit --cleanup=scissors -m "$( commit_msg_get_file_edits  --git-dir=${GITREPOS:-~/gitrepos}/dotfiles_repo --work-tree=${HOME:-~/} )" -e
+    git --git-dir=${GITREPOS:-~/gitrepos}/dotfiles_repo --work-tree=${HOME:-~/} commit --cleanup=scissors -m "$( commit_message_get_file_edits  --git-dir=${GITREPOS:-~/gitrepos}/dotfiles_repo --work-tree=${HOME:-~/} )" -e
 }
 
 commitTests() {

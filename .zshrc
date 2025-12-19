@@ -1,15 +1,25 @@
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-. ~/.dotfiles/.zoxide
-
-#eval "$(zoxide init zsh)"
-eval "$(starship init zsh)"
-
-# eval "$(ssh-agent -s)"
+export CONFIG_DIR="${HOME:-~}/config"
 
 source ${HOME:-~}/.env
 source ${HOME:-~}/.aliases
 source ${HOME:-~}/.custom_commands
+
+src_init() {
+    if which $1 2>/dev/null 1>&2 && ! source ${CONFIG_DIR}/.$1 2>/dev/null 1>&2 ; then
+	    eval "$( eval "$@" )"
+    fi
+}
+
+
+src_init fzf --zsh
+src_init zoxide init zsh
+
+
+eval "$(starship init zsh)"
+
+# eval "$(ssh-agent -s)"
 
 _direnv_hook() {
   trap -- '' SIGINT
@@ -25,8 +35,11 @@ if (( ! ${chpwd_functions[(I)_direnv_hook]} )); then
   chpwd_functions=(_direnv_hook $chpwd_functions)
 fi
 
+export PATH="$PATH:/Users/ellis/.lmstudio/bin"
+export PATH="/Users/ellis/.codeium/windsurf/bin:$PATH"
+export PATH="/opt/homebrew/opt/coreutils/libexec/gnubin:$PATH"
+export PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH"
 
-# source ~/.dotfiles/.fzfrc
 
 # zsh auto-completions
 autoload -Uz compinit
