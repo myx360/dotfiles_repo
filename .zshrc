@@ -2,9 +2,9 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 export CONFIG_DIR="${HOME:-~}/config"
 
-source ${HOME:-~}/.env
-source ${HOME:-~}/.aliases
-source ${HOME:-~}/.custom_commands
+source ${HOME:-~}/.env.sh
+source ${HOME:-~}/.aliases.sh
+source ${HOME:-~}/.custom_commands.sh
 
 src_init() {
     if which $1 2>/dev/null 1>&2 && ! source ${CONFIG_DIR}/.$1 2>/dev/null 1>&2 ; then
@@ -49,3 +49,10 @@ plugins=(ssh-agent git fzf zoxide)
 
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 source /opt/homebrew/opt/zsh-fast-syntax-highlighting/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh
+
+# Added by Antigravity
+export PATH="/Users/ellis/.antigravity/antigravity/bin:$PATH"
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion

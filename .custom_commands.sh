@@ -1,4 +1,4 @@
-source /Users/ellis/.env 
+source /Users/ellis/.env.sh
 
 rpi4() {
         ssh link@192.168.0.28 -p 8907
