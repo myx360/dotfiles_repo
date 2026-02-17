@@ -80,7 +80,7 @@ bman() {
 }
 
 # branches() {
-# 	git branch | sed -e 's_.*/__' -e 's/\*//' -e 's/\s*//g'  | sort -u | xargs | fzf --preview 'source /Users/ellis/.dotfiles/fzf_preview_funcs.sh ; echo {} ; branches_preview {}'
+# 	git branch | sed -e 's_.*/__' -e 's/\*//' -e 's/\s*//g'  | sort -u | xargs | fzf --preview 'source /Users/ellis/.fzf_preview_funcs.sh  ; echo {} ; branches_preview {}'
 # }
 
 venv() {
@@ -148,11 +148,11 @@ test_version() {
 
 
 branches() {
-	git branch | sed -e 's_.*/__' -e 's/\*//' -e 's/\s*//g'  | sort -u | fzf --preview 'source /Users/ellis/.dotfiles/fzf_preview_funcs.sh ; echo {} ; branches_preview {}'
+	git branch | sed -e 's_.*/__' -e 's/\*//' -e 's/\s*//g'  | sort -u | fzf --preview 'source /Users/ellis/.fzf_preview_funcs.sh  ; echo {} ; branches_preview {}'
 }
 
 rbranches() {
-	git branch -r | sed -e 's_.*/__' -e 's/\*//' -e 's/\s*//g'  | sort -u | fzf --preview 'source /Users/ellis/.dotfiles/fzf_preview_funcs.sh ; echo {} ; branches_preview {}'
+	git branch -r | sed -e 's_.*/__' -e 's/\*//' -e 's/\s*//g'  | sort -u | fzf --preview 'source /Users/ellis/.fzf_preview_funcs.sh  ; echo {} ; branches_preview {}'
 }
 
 co() {
