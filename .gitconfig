@@ -63,7 +63,7 @@
     mylog3-col= 4
 
 
-# Log with hashes in an own column and more time data 
+    # Log with hashes in an own column and more time data 
     thisBranch = log -n 50 --graph --first-parent --decorate=short --color --pretty=format:'^%C(dim white)%>(14,trunc)%cr%C(reset)^%C(cyan)%<(10,trunc)%cs%C(reset)^%C(bold 214)%<(8,trunc)%h%C(reset)^%C(auto)%<(40,trunc)%D%C(reset)^%C(white)%s%C(reset)'
     thisBranch-col = 4
 

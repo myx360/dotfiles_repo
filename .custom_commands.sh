@@ -63,6 +63,10 @@ unicorn() {
 	ssh ${UNICORN_SSH} -t /bin/bash -c "sudo systemctl ${1:-status} unicorn"
 }
 
+unicorn_shutdown() {
+	ssh ${UNICORN_SSH} -t /bin/bash -c "sudo reboot now" 
+}
+
 repos() {
 	cd "${GITREPOS}/$( cd ${GITREPOS} && lsd -1Ad */ 2>/dev/null | \
                         fzf --tac --no-sort \
@@ -197,13 +201,29 @@ $( commit_message_get_file_edits )"
 }
 
 
-
 commit() {
     if git diff --cached --quiet; then
         echo "Nothing staged to commit."
         return 1
     fi
-    git commit --cleanup=scissors -m "$( commit_msg "${1:-}" )" -e
+    (
+	while [[ ! -d .git ]] ; do
+		cd ..
+	done
+	git commit --cleanup=scissors -m "$( commit_msg "${1:-}" )" -e
+    )
+}
+
+#commit() {
+#    if git diff --cached --quiet; then
+#        echo "Nothing staged to commit."
+#        return 1
+#    fi
+#    git commit --cleanup=scissors -m "$( commit_msg "${1:-}" )" -e
+#}
+
+push() {
+    git push -u origin $( git branch --show-current )
 }
 
 dotcommit() {
@@ -250,9 +270,6 @@ jwtIsValid() {
     (( $( date +%s ) < $expEpochSecs - 300 ))
 }
 
-jwtDecode() {
-    jq -R 'split(".") |.[0:2] | map(gsub("-"; "+") | gsub("_"; "/") | gsub("%3D"; "=") | @base64d) | map(fromjson)' <<< $1
-}
 
 pick_repos() {
     lsd -1Ad --classic ${GITREPOS}/*/ 2>/dev/null | sed -e 's_/$__' -e 's_.*/__' | \
@@ -331,12 +348,11 @@ select_multiple_files() {
 }
 
 jenkins_api_call() {
-
-curl --user "$JENKINS_USER:$JENKINS_PASS" \
-        --header 'Accept-Encoding: gzip, deflate, br, zstd' \
-        --header 'Accept-Language: en-US,en;q=0.5' \
-        --header "Origin: $JENKINS_URL" \
-        -s --compressed $@
+    curl --user "$JENKINS_USER:$JENKINS_PASS" \
+         --header 'Accept-Encoding: gzip, deflate, br, zstd' \
+         --header 'Accept-Language: en-US,en;q=0.5' \
+         --header "Origin: $JENKINS_URL" \
+         -s --compressed $@
 }
 
 comdiff() {
@@ -347,4 +363,8 @@ comdiff() {
 
 cherrypicker() {
     comdiff | cut -d' ' -f1 | paste -sd' ' - | xargs git cherry-pick
+}
+
+jwtDecode() {
+    jq -R 'split(".") |.[0:2] | map(gsub("-"; "+") | gsub("_"; "/") | gsub("%5D"; "=") | @base64d) | map(fromjson)' <<< $1
 }
