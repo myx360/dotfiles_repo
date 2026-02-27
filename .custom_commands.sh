@@ -175,11 +175,44 @@ cor() {
     [[ -n $targetBranch ]] && git switch $targetBranch
 }
 
+has_staged_changes() {
+    ! git "$@" diff --cached --quiet
+}
+
+has_staged_updates() {
+    ! git "$@" diff --cached --quiet --diff-filter=d
+}
+
+has_staged_deletions() {
+    ! git "$@" diff --cached --quiet --diff-filter=D
+}
+
 commit_message_get_file_edits() {
-    echo "This commit adds or updates:"
-    for file in $(git $@ diff --cached --name-only) ; do
-        echo " $( lsdIconNoColour "${file}" )"
-    done
+    if has_staged_updates "$@"; then
+        echo "Files added/modified:"
+        while read -r file; do
+            [[ -n "$file" ]] && echo " $( lsdIconNoColour "${file}" )"
+        done <<< "$(git "$@" diff --cached --name-only --diff-filter=d)"
+    fi
+
+    if has_staged_deletions "$@" && has_staged_updates "$@"; then
+        echo
+    fi    
+
+    if has_staged_deletions "$@"; then
+        echo "Files deleted:"
+        while read -r file; do
+            if [[ -n $file ]] && [[ ! -d $file ]] && [[ ! -f $file ]] ; then
+                git restore --staged "$file" >/dev/null 2>&1
+                git checkout "$file" >/dev/null 2>&1
+                echo " $( lsdIconNoColour "${file}" )"
+                rm -f "$file" >/dev/null 2>&1
+                git add "$file" >/dev/null 2>&1
+            elif [[ -n "$file" ]] && [[ -f $file ]]; then
+                echo " $( lsdIconNoColour "${file}" )"
+            fi
+        done <<< "$(git "$@" diff --cached --name-only --diff-filter=D)"
+    fi
 }
 
 commit_msg() {
@@ -202,7 +235,7 @@ $( commit_message_get_file_edits )"
 
 
 commit() {
-    if git diff --cached --quiet; then
+    if ! has_staged_changes; then
         echo "Nothing staged to commit."
         return 1
     fi
@@ -215,7 +248,7 @@ commit() {
 }
 
 #commit() {
-#    if git diff --cached --quiet; then
+#    if ! has_staged_changes; then
 #        echo "Nothing staged to commit."
 #        return 1
 #    fi
@@ -227,7 +260,7 @@ push() {
 }
 
 dotcommit() {
-    if git --git-dir=${GITREPOS:-~/gitrepos}/dotfiles_repo --work-tree=${HOME:-~/} diff --cached --quiet; then
+    if ! has_staged_changes --git-dir=${GITREPOS:-~/gitrepos}/dotfiles_repo --work-tree=${HOME:-~/}; then
         echo "Nothing staged to commit."
         return 1
     fi
