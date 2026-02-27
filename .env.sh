@@ -1,4 +1,5 @@
 
+export CONFIG_DIR="${HOME:-~}/config"
 export GITREPOS="${HOME}/gitrepos"
 export UNICORN_URL="unicorn.local"
 export UNICORN_SSH="ellis@${UNICORN_URL}"
