@@ -215,15 +215,21 @@ commit_message_get_file_edits() {
     fi
 }
 
+ai_commit_summary() {
+    git diff --cached | gemini -m gemini-3-flash-preview -p "Write a concise commit message summary (just the first line, no formatting, max 50 chars) for this diff." -y 2>/dev/null
+}
+
 commit_msg() {
     local COMMIT_MSG="${1:-}"
-    
+
     if [[ -n $JIRA_DOMAIN ]] ; then
         local TICKET_NUMBER="$( get_jira_ticket_from_branch )"
         if [[ -z $COMMIT_MSG ]]; then
             COMMIT_MSG="$( getJiraDescription $TICKET_NUMBER 2>/dev/null )"
         fi
         COMMIT_MSG="$TICKET_NUMBER $COMMIT_MSG"
+    elif [[ -z "$COMMIT_MSG" ]]; then
+        COMMIT_MSG="$(git branch --show-current) $( ai_commit_summary )"
     else
         COMMIT_MSG="$(git branch --show-current) $COMMIT_MSG"
     fi
