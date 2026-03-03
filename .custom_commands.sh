@@ -215,8 +215,8 @@ commit_message_get_file_edits() {
     fi
 }
 
-ai_commit_summary() {
-    git diff --cached | gemini -m gemini-3-flash-preview -p "Write a concise commit message summary (just the first line, no formatting, max 50 chars) for this diff." -y 2>/dev/null
+ai_commit_msg() {
+    git diff --cached | gemini -m gemini-3-flash-preview -p "Write a git commit message for this diff. The first line must be a concise summary starting with an appropriate gitmoji (max 50 chars). Then leave one blank line, and write a detailed explanation of the changes for the commit message body. Focus on why the changes were made, not just what changed. Use bullet points. Indent the body by 1 space. Output only the commit message without any markdown formatting blocks." -y 2>/dev/null
 }
 
 commit_msg() {
@@ -229,7 +229,7 @@ commit_msg() {
         fi
         COMMIT_MSG="$TICKET_NUMBER $COMMIT_MSG"
     elif [[ -z "$COMMIT_MSG" ]]; then
-        COMMIT_MSG="$(git branch --show-current) $( ai_commit_summary )"
+        COMMIT_MSG="$( ai_commit_msg )"
     else
         COMMIT_MSG="$(git branch --show-current) $COMMIT_MSG"
     fi
