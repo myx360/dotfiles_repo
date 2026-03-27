@@ -1,4 +1,4 @@
-source /Users/ellis/.env.sh
+source ${HOME:-~}/.env.sh
 
 rpi4() {
         ssh link@192.168.0.28 -p 8907
@@ -31,16 +31,15 @@ tarToZero1() {
 }
 
 deploy() {
-	
-	rsync -auvh --progress "$( pwd )/$3" ${TARGET_HOST}:"$( pwd | sed 's_^/Users/ellis_'${2:-'/home/ellis'}'_' )$3"
+	rsync -auvh --progress "$( pwd )/$3" ${TARGET_HOST}:"$( pwd | sed 's_^/Users/ellis_'${2:-'/home/ellis'}'_' )/$3"
 }
 
 syncToZero1() {
-	rsync -auvh --progress /Users/ellis/gitrepos/addressable_unicorn_mini/src/ unicorn.local:/home/ellis/gitrepos/addressable_unicorn_mini/src
+	rsync -auvh --progress ${GITREPOS}/addressable_unicorn_mini/src/ ${UNICORN_URL}:/home/ellis/gitrepos/addressable_unicorn_mini/src
 }
 
 syncFromZero1() {
-	rsync -auvh --progress unicorn.local:/home/ellis/gitrepos/addressable_unicorn_mini/ /Users/ellis/gitrepos/addressable_unicorn_mini
+	rsync -auvh --progress unicorn.local:/home/ellis/gitrepos/addressable_unicorn_mini/ ${GITREPOS}/addressable_unicorn_mini
 }
 
 copyFromPi4() {
@@ -148,11 +147,11 @@ test_version() {
 
 
 branches() {
-	git branch | sed -e 's_.*/__' -e 's/\*//' -e 's/\s*//g'  | sort -u | fzf --preview 'source /Users/ellis/.fzf_preview_funcs.sh  ; echo {} ; branches_preview {}'
+	git branch | sed -e 's_.*/__' -e 's/\*//' -e 's/\s*//g'  | sort -u | fzf --preview 'source '${HOME:-~}'/.fzf_preview_funcs.sh ; echo {} ; branches_preview {}'
 }
 
 rbranches() {
-	git branch -r | sed -e 's_.*/__' -e 's/\*//' -e 's/\s*//g'  | sort -u | fzf --preview 'source /Users/ellis/.fzf_preview_funcs.sh  ; echo {} ; branches_preview {}'
+	git branch -r | sed -e 's_.*/__' -e 's/\*//' -e 's/\s*//g'  | sort -u | fzf --preview 'source '${HOME:-~}'/.fzf_preview_funcs.sh ; echo {} ; branches_preview {}'
 }
 
 co() {
@@ -216,6 +215,28 @@ commit_message_get_file_edits() {
 }
 
 ai_commit_msg() {
+    local staged_diff
+
+    staged_diff="$(git diff --cached)"
+    [[ -z "$staged_diff" ]] && return 0
+
+    gh copilot -- \
+        -p "$(cat <<EOF
+Write a git commit message for this diff. The first line must be a concise summary starting with an appropriate gitmoji (max 50 chars). Then leave one blank line, and write a detailed explanation of the changes for the commit message body. Focus on why the changes were made, not just what changed. Use bullet points. Indent the body by 1 space. Output only the commit message without any markdown formatting blocks.
+
+Diff:
+$staged_diff
+EOF
+)" \
+        --silent \
+        --allow-all-tools \
+        --no-ask-user \
+        --stream off \
+        --no-color \
+        2>/dev/null
+}
+
+gemini_commit_msg() {
     git diff --cached | gemini -m gemini-3-flash-preview -p "Write a git commit message for this diff. The first line must be a concise summary starting with an appropriate gitmoji (max 50 chars). Then leave one blank line, and write a detailed explanation of the changes for the commit message body. Focus on why the changes were made, not just what changed. Use bullet points. Indent the body by 1 space. Output only the commit message without any markdown formatting blocks." -y 2>/dev/null
 }
 
