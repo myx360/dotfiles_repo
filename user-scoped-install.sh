@@ -3,7 +3,7 @@ set -e
 
 # 7. Copy Dotfiles
 mkdir $USER_HOME/gitrepos
-git clone --separate-git-dir=$USER_HOME/gitrepos/dotfiles_repo https://git.ellis.lol/ellis/dotfiles_repo.git "$USER_HOME/gitrepos/dotfiles_workdir"
+git clone --separate-git-dir=$USER_HOME/gitrepos/dotfiles_repo "${GITLAB_GROUP_URL}/dotfiles_repo.git" "$USER_HOME/gitrepos/dotfiles_workdir"
 rsync -a --exclude='.git' "$USER_HOME/gitrepos/dotfiles_workdir/" "$USER_HOME/"
 
 # 8. Install zsh plugins
@@ -27,7 +27,7 @@ chmod 700 "$USER_HOME/.ssh"
 
 [[ -f "$USER_HOME/.ssh/authorized_keys" ]] && mv "$USER_HOME/.ssh/authorized_keys" "$USER_HOME/.ssh/authorized_keys.old"
 
-curl -sS -L https://pk.ellis.lol > "$USER_HOME/.ssh/authorized_keys.new"
+curl -sS -L "$PUBLIC_SSH_KEY_URL" > "$USER_HOME/.ssh/authorized_keys.new"
 
 sort -u $USER_HOME/.ssh/authorized_keys.* -o "$USER_HOME/.ssh/authorized_keys" # Remove duplicates
 

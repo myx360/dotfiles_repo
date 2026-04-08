@@ -355,7 +355,7 @@ migrateToGlab() {
             cd "$1"
         fi
         if [[ -d .git ]] && git remote get-url origin >/dev/null 2>&1 && \
-                ! git remote get-url origin | grep -qF 'git.ellis.lol'
+                ! git remote get-url origin | grep -qF "${GITLAB_HOSTNAME}"
         then
 	    git pull
             local old_remote_origin="$( git remote get-url origin )"
@@ -369,14 +369,14 @@ migrateToGlab() {
             echo "Not a git repository"
             return 1
         else
-            echo "Already using git.ellis.lol as origin"
+            echo "Already using ${GITLAB_HOSTNAME} as origin"
         fi
     )
 }
 
 setGlabOrigin() {
             local repoName=${1:-$(  basename $(pwd) )}
-            local gitlab_remote="git@git.ellis.lol:ellis/$( echo "$repoName" ).git"
+            local gitlab_remote="${GITLAB_SSH}:${GITLAB_GROUP}/$( echo "$repoName" ).git"
             git remote add origin "$gitlab_remote"
             git push origin --all
 }
